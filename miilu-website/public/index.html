@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miilu Home Gyms - AI Gym Designer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://assets.calendly.com/assets/external/widget.js" type="text/javascript" async></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #000000; color: #e5e5e5; }
+        .designer-container { background-color: #0a0a0a; }
+        /* Use a relative path or hosted URL for production */
+        .designer-header {
+            position: relative;
+            background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.9)), url('https://images.unsplash.com/photo-1599058917212-d750089bc07e?q=80&w=2069&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+        .primary-cta { background-color: #ffffff; color: #0a0a0a; transition: all 0.3s ease; }
+        .primary-cta:hover { background-color: #cccccc; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3); }
+        .secondary-cta { background-color: transparent; color: #ffffff; border: 2px solid #ffffff; transition: all 0.3s ease; }
+        .secondary-cta:hover { background-color: #ffffff; color: #0a0a0a; transform: translateY(-2px); }
+        .selection-option { cursor: pointer; padding: 0.75rem 1.5rem; border: 2px solid #333; border-radius: 0.5rem; transition: all 0.2s ease-in-out; font-weight: 600; background-color: #1a1a1a; }
+        .selection-option.selected { background-color: #ffffff; border-color: #ffffff; color: #0a0a0a; box-shadow: 0 0 15px rgba(255, 255, 255, 0.2); }
+        .selection-option:not(.selected):hover { background-color: #2b2b2b; border-color: #555; }
+        .loader { border: 4px solid #333; border-top: 4px solid #fff; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .comparison-container { position: relative; overflow: hidden; border-radius: 0.5rem; border: 1px solid #333; cursor: ew-resize; }
+        .comparison-before img, .comparison-after img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+        .comparison-after { position: absolute; top: 0; left: 0; height: 100%; width: 50%; overflow: hidden; border-right: 3px solid white; will-change: width; }
+        .comparison-before { width: 100%; height: 100%; object-fit: cover; }
+        .slider-handle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; pointer-events: none; will-change: left; z-index: 10; }
+        .slider-handle svg { color: #0a0a0a; }
+        #chat-modal #close-chat-btn { font-size: 2rem; line-height: 1; }
+        .chat-message { padding: 0.75rem 1rem; border-radius: 0.75rem; max-width: 80%; line-height: 1.5; }
+        .chat-message.user { background-color: #ffffff; color: #0a0a0a; align-self: flex-end; margin-left: auto; }
+        .chat-message.model { background-color: #333; color: #e5e5e5; align-self: flex-start; }
+        #workout-plan-content ul { list-style-position: inside; list-style-type: disc; margin-left: 1rem; }
+        #workout-plan-content h4 { font-size: 1.25rem; font-weight: bold; margin-top: 1rem; }
+        @keyframes pulse-white { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4); } 50% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0); } }
+        .cta-pulse { animation: pulse-white 2s infinite; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header class="absolute top-0 left-0 w-full z-10 py-4 bg-gradient-to-b from-black/50 to-transparent">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-white tracking-tight">Miilu <span class="text-gray-400 font-light">Home Gyms</span></h1>
+            <nav class="hidden md:flex items-center space-x-6 text-white font-semibold">
+                <a href="#how-it-works" class="hover:text-gray-300 transition-colors">How It Works</a>
+                <a href="#testimonials" class="hover:text-gray-300 transition-colors">Testimonials</a>
+                <button onclick="openCalendly()" class="primary-cta font-bold py-2 px-5 rounded-full text-sm">Book Strategy Call</button>
+            </nav>
+        </div>
+    </header>
+    
+    <!-- Main App Area -->
+    <main class="designer-container min-h-screen pt-20">
+        <div class="container mx-auto px-4 py-8">
+            <div class="max-w-4xl mx-auto rounded-2xl shadow-2xl overflow-hidden">
+                <div class="designer-header text-center p-8 md:p-12">
+                    <h1 class="text-4xl md:text-5xl font-black text-white">Design Your Dream Gym with AI</h1>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg text-gray-300">The premier home gym design and installation service for the Midwest. See your space transformed in seconds.</p>
+                </div>
+
+                <div class="bg-[#111] p-6 md:p-10">
+                    <div class="space-y-8">
+                        <!-- Step 1: Upload -->
+                        <div class="text-center">
+                            <h3 class="text-lg font-semibold text-white mb-4">1. Upload a Photo of Your Room</h3>
+                            <label for="room-image-upload" class="primary-cta inline-block font-bold py-3 px-6 rounded-full cursor-pointer text-sm">Select Photo</label>
+                            <input type="file" id="room-image-upload" class="hidden" accept="image/*">
+                            <p id="file-name" class="text-gray-400 mt-3 text-sm"></p>
+                        </div>
+
+                        <!-- Step 2: Choose Goal -->
+                        <div class="">
+                            <h3 class="text-lg font-semibold text-center text-white mb-4">2. What Is Your Primary Fitness Goal?</h3>
+                            <div id="goal-options" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="selection-option text-center" data-goal="strength"><h4 class="font-bold text-xl">Strength Training</h4><p class="text-sm text-gray-400">Build muscle & power</p></div>
+                                <div class="selection-option text-center" data-goal="cardio"><h4 class="font-bold text-xl">Cardio & Endurance</h4><p class="text-sm text-gray-400">Improve heart health</p></div>
+                                <div class="selection-option text-center" data-goal="functional"><h4 class="font-bold text-xl">Functional Fitness</h4><p class="text-sm text-gray-400">For overall wellness</p></div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Choose Tier -->
+                        <div id="tier-selection" class="hidden">
+                            <h3 class="text-lg font-semibold text-center text-white mb-4">3. Select Your Budget Tier</h3>
+                            <div id="tier-options" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="selection-option text-center" data-tier="essential"><h4 class="font-bold text-xl">Essential</h4><p class="text-sm text-gray-400">Core fitness basics</p></div>
+                                <div class="selection-option text-center" data-tier="pro"><h4 class="font-bold text-xl">Pro</h4><p class="text-sm text-gray-400">For serious training</p></div>
+                                <div class="selection-option text-center" data-tier="elite"><h4 class="font-bold text-xl">Elite</h4><p class="text-sm text-gray-400">The ultimate setup</p></div>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Generate -->
+                        <div class="text-center pt-4">
+                            <button id="generate-button" class="primary-cta font-bold py-4 px-10 rounded-full text-xl opacity-50 cursor-not-allowed" disabled>Generate My Gym</button>
+                            <p id="error-message" class="text-red-400 mt-3"></p>
+                        </div>
+
+                        <!-- Results -->
+                        <div id="results" class="mt-10 hidden">
+                             <div class="relative w-full max-w-3xl mx-auto aspect-video comparison-container" id="comparison-container-tool">
+                                 <div class="comparison-before"><img id="before-image" src="" alt="Room before" class="rounded-lg"></div>
+                                 <div class="comparison-after" id="comparison-after-slider-tool"><img id="after-image" src="" alt="AI Gym" class="rounded-lg"></div>
+                                 <div class="slider-handle" id="slider-handle-tool"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg></div>
+                             </div>
+                             <div id="loader" class="flex justify-center mt-6 hidden"><div class="loader"></div></div>
+                             <div class="mt-6 text-center">
+                                 <p class="text-gray-300 mb-2 italic">"This looks amazing, but will it fit?"</p>
+                                 <button onclick="openCalendly()" class="text-white border-b border-white hover:text-gray-300 hover:border-gray-300 pb-0.5 transition-colors">Book a 15-min measurement check with an expert &rarr;</button>
+                             </div>
+                        </div>
+                        
+                        <!-- Equipment List -->
+                        <div id="equipment-list" class="mt-12 hidden">
+                            <h3 class="text-2xl font-bold text-center text-white">Your Personalized Gym Equipment</h3>
+                            <p class="text-center text-gray-400 mb-6">Based on your selection, here's the gear for your new gym.</p>
+                            <div id="equipment-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                            <div id="ai-features" class="mt-8 text-center space-y-4 md:space-y-0 md:space-x-4">
+                                <button id="generate-workout-btn" class="secondary-cta font-bold py-3 px-6 rounded-full text-base">✨ Generate My Starter Workout</button>
+                                <button id="open-chat-btn" class="secondary-cta font-bold py-3 px-6 rounded-full text-base">✨ Ask Our AI Coach</button>
+                            </div>
+                        </div>
+
+                        <!-- Workout Plan -->
+                        <div id="workout-plan-container" class="mt-12 hidden">
+                            <h3 class="text-2xl font-bold text-center text-white">Your AI-Generated Workout Plan</h3>
+                            <div id="workout-plan-loader" class="flex justify-center mt-6 hidden"><div class="loader"></div></div>
+                            <div id="workout-plan-content" class="mt-6 bg-black p-6 rounded-lg border border-gray-800 text-left"></div>
+                            <div class="mt-6 text-center">
+                                <button onclick="openCalendly()" class="text-sm text-gray-400 hover:text-white underline">Want a pro trainer to review this plan? Book a free session.</button>
+                            </div>
+                        </div>
+
+                        <!-- Quote CTA -->
+                        <div id="quote-cta" class="hidden mt-10 text-center bg-black p-6 rounded-lg border border-gray-800">
+                             <h4 class="text-xl font-bold">Your Quote Summary</h4>
+                             <p class="text-gray-400 mt-2">Items selected for your custom build.</p>
+                             <div id="quote-summary" class="mt-4 text-left max-w-md mx-auto">
+                                 <h5 class="font-bold text-lg mb-2">Items:</h5>
+                                 <ul id="quote-items-list" class="list-disc list-inside text-gray-300"></ul>
+                                 <p id="quote-empty-message" class="text-gray-400">You haven't added any items yet.</p>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- How It Works (Text Only) -->
+    <section id="how-it-works" class="py-20 bg-black">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-white">From Vision to Reality</h2>
+                <p class="mt-4 max-w-2xl mx-auto text-gray-400">See how easy it is to transform your space.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-10 max-w-6xl mx-auto">
+                <div class="bg-[#111] p-8 rounded-lg hover:bg-[#1a1a1a] transition-colors cursor-pointer group text-left border border-gray-800" onclick="document.querySelector('.designer-container').scrollIntoView({behavior: 'smooth'})">
+                    <div class="flex items-center justify-center h-16 w-16 bg-white text-black rounded-full mb-6 group-hover:scale-110 transition-transform">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15H12.01M12 12H12.01M12 9H12.01M21 4H3C2.45 4 2 4.45 2 5V19C2 19.55 2.45 20 3 20H21C21.55 20 22 19.55 22 19V5C22 4.45 21.55 4 21 4Z"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold mt-2 group-hover:text-white">1. Design with AI</h3>
+                    <p class="text-gray-400 mt-2">Simply snap a photo of your empty room. Our AI engine instantly reimagines it as a fully equipped gym.</p>
+                    <span class="text-blue-400 underline mt-4 block opacity-0 group-hover:opacity-100 transition-opacity">Try it above &uarr;</span>
+                </div>
+                <div class="bg-[#111] p-8 rounded-lg hover:bg-[#1a1a1a] transition-colors cursor-pointer group text-left border border-gray-800" onclick="openCalendly()">
+                    <div class="flex items-center justify-center h-16 w-16 bg-white text-black rounded-full mb-6 group-hover:scale-110 transition-transform">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M12 8v4"/><path d="M12 12h.01"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold mt-2 group-hover:text-white">2. Consult with an Expert</h3>
+                    <p class="text-gray-400 mt-2">Our design consultants will review your AI-generated gym and refine the plan. We solve spacing and electrical challenges.</p>
+                     <span class="text-blue-400 underline mt-4 block opacity-0 group-hover:opacity-100 transition-opacity">Schedule Now &rarr;</span>
+                </div>
+                <div class="bg-[#111] p-8 rounded-lg text-left border border-gray-800">
+                    <div class="flex items-center justify-center h-16 w-16 bg-white text-black rounded-full mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 12.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/><path d="m21 21-4.3-4.3"/><path d="M17.5 12.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/><path d="m21 21-4.3-4.3"/></svg>
+                    </div>
+                    <h3 class="text-xl font-bold mt-2">3. Professional Installation</h3>
+                    <p class="text-gray-400 mt-2">Our certified technicians deliver and assemble everything. We call it white-glove service: we build, test, and clean up.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section id="final-cta-section" class="py-20 bg-black relative">
+        <div class="container mx-auto px-4">
+            <div class="bg-gray-900 rounded-2xl p-8 md:p-16 border border-gray-800 shadow-2xl relative overflow-hidden group text-center max-w-4xl mx-auto">
+                <div class="absolute inset-0 bg-gradient-to-r from-blue-900/10 to-purple-900/10 opacity-50 group-hover:opacity-100 transition-opacity duration-700"></div>
+                <h2 class="text-4xl md:text-5xl font-black text-white relative z-10 mb-6">Stop Dreaming. Start Building.</h2>
+                <p class="max-w-xl mx-auto text-xl text-gray-300 mb-10 relative z-10">Your custom gym is one conversation away. Skip the guesswork and get a professional implementation plan.</p>
+                <button onclick="openCalendly()" class="relative z-10 bg-white text-black font-bold py-5 px-12 rounded-full text-xl hover:scale-105 transition-transform duration-200 shadow-[0_0_30px_rgba(255,255,255,0.2)] cta-pulse">Book My Strategy Call Now</button>
+                <div class="mt-8 flex justify-center items-center space-x-6 text-sm text-gray-500 relative z-10">
+                    <span class="flex items-center"><svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Free 15-min Session</span>
+                    <span class="flex items-center"><svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> No Commitment</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="text-center py-8 bg-black">
+        <div class="mb-4">
+            <p class="text-gray-400 mb-2">Questions? Call us:</p>
+            <a href="tel:8722357439" class="text-2xl font-bold text-white hover:text-gray-300 transition-colors">(872) 235-7439</a>
+        </div>
+        <p class="text-gray-500 text-sm">&copy; <script>document.write(new Date().getFullYear())</script> Miilu Home Gyms. All Rights Reserved.</p>
+    </footer>
+    
+    <!-- Sticky Mobile CTA -->
+    <div class="md:hidden fixed bottom-6 right-6 z-40">
+        <button onclick="openCalendly()" class="bg-white text-black rounded-full p-4 shadow-xl border border-gray-200 flex items-center justify-center">
+             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        </button>
+    </div>
+
+    <!-- Chat Modal -->
+    <div id="chat-modal" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="bg-[#111] w-full max-w-2xl h-[80vh] rounded-lg shadow-xl flex flex-col border border-gray-800">
+            <div class="p-4 border-b border-gray-800 flex justify-between items-center bg-[#1a1a1a]">
+                <h3 class="text-xl font-bold text-white">Chat with Your AI Coach</h3>
+                <div class="flex items-center space-x-3">
+                    <button onclick="openCalendly()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full text-sm transition-colors">Book Strategy Call</button>
+                    <button id="close-chat-btn" class="text-gray-400 hover:text-white">&times;</button>
+                </div>
+            </div>
+            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4 flex flex-col"></div>
+            <div class="p-4 border-t border-gray-800 flex">
+                <input type="text" id="chat-input" class="flex-1 bg-gray-800 text-white rounded-l-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-white" placeholder="Ask about equipment, workouts, etc.">
+                <button id="chat-send-btn" class="bg-white text-black font-bold px-4 py-2 rounded-r-md">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openCalendly() {
+            Calendly.initPopupWidget({url: 'https://calendly.com/microgamer642/new-meeting'});
+            return false;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const uploadInput = document.getElementById('room-image-upload');
+            const fileNameDisplay = document.getElementById('file-name');
+            const generateButton = document.getElementById('generate-button');
+            const goalOptionsContainer = document.getElementById('goal-options');
+            const tierSelectionDiv = document.getElementById('tier-selection');
+            const tierOptionsContainer = document.getElementById('tier-options');
+            const resultsDiv = document.getElementById('results');
+            const loader = document.getElementById('loader');
+            const beforeImage = document.getElementById('before-image');
+            const afterImage = document.getElementById('after-image');
+            const errorMessage = document.getElementById('error-message');
+            const equipmentListDiv = document.getElementById('equipment-list');
+            const equipmentCardsContainer = document.getElementById('equipment-cards');
+            const quoteCtaDiv = document.getElementById('quote-cta');
+            const quoteItemsList = document.getElementById('quote-items-list');
+            const quoteEmptyMessage = document.getElementById('quote-empty-message');
+            
+            const generateWorkoutBtn = document.getElementById('generate-workout-btn');
+            const workoutPlanContainer = document.getElementById('workout-plan-container');
+            const workoutPlanLoader = document.getElementById('workout-plan-loader');
+            const workoutPlanContent = document.getElementById('workout-plan-content');
+            const openChatBtn = document.getElementById('open-chat-btn');
+            const chatModal = document.getElementById('chat-modal');
+            const closeChatBtn = document.getElementById('close-chat-btn');
+            const chatMessages = document.getElementById('chat-messages');
+            const chatInput = document.getElementById('chat-input');
+            const chatSendBtn = document.getElementById('chat-send-btn');
+
+            let uploadedFile = null;
+            let selectedGoal = null;
+            let selectedTier = null;
+            let base64ImageData = null;
+            let quoteItems = [];
+            let chatHistory = [];
+
+            const apiKey = ""; 
+            // REMOVED: API Models (Now handled by server.js)
+
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+            
+            const equipmentCatalog = {
+                strength: {
+                    essential: [ { model: 'HR-809F', name: 'Adjustable Weight Bench', description: 'A versatile bench for a wide range of strength exercises.', price: 350 }, { model: 'HR-QD-501', name: 'Adjustable Dumbbell Set', description: 'Replaces a full rack of weights, perfect for saving space.', price: 400 } ],
+                    pro: [ { model: 'DISCOVER-G30611', name: 'Power Cage', description: 'The centerpiece for any serious home gym for safe, heavy lifting.', price: 800 }, { model: 'HARISON-B8', name: 'Heavy Duty FID Bench', description: 'A robust, fully adjustable bench for flat, incline, and decline presses.', price: 550 }, { model: 'HR-OB-SET', name: 'Olympic Barbell & Plate Set', description: 'A 300lb set of Olympic plates with a 7ft barbell.', price: 600 } ],
+                    elite: [ { model: 'DISCOVER-G30414', name: 'Smith Machine Functional Trainer', description: 'An all-in-one solution combining a smith machine, functional trainer, and power rack.', price: 2800 }, { model: 'Discover-G1111', name: 'Seated Leg Press Machine', description: 'Isolate and build powerful legs with this dedicated machine.', price: 1800 }, { model: 'HR-206', name: 'Full Dumbbell Rack (5-50lb)', description: 'A complete set of rubber hex dumbbells with a sturdy A-frame rack.', price: 1500 } ]
+                },
+                cardio: {
+                    essential: [ { model: 'HR-B7', name: 'Upright Exercise Bike', description: 'A reliable and compact bike for effective cardio workouts.', price: 300 }, { model: 'HR-W10', name: 'Magnetic Rowing Machine', description: 'Smooth, quiet, full-body workout to improve endurance.', price: 450 } ],
+                    pro: [ { model: 'Discover-T3500', name: 'Intelligent Treadmill', description: 'A feature-rich treadmill for walking, jogging, and running.', price: 1200 }, { model: 'HR-E1190', name: 'Intelligent Elliptical Machine', description: 'Low-impact, high-intensity workouts for full-body conditioning.', price: 850 } ],
+                    elite: [ { model: 'Omega-T3810', name: 'Luxury Commercial Treadmill', description: 'Top-of-the-line performance and durability for the most demanding users.', price: 3500 }, { model: 'Omega-S3820', name: 'Commercial Stair Climber', description: 'The ultimate machine for high-intensity interval training and conditioning.', price: 4500 } ]
+                },
+                functional: {
+                    essential: [ { model: 'HARISON-8910', name: 'Power Tower', description: 'Multi-function station for pull-ups, dips, and core exercises.', price: 450 }, { model: 'Eco-Kettlebell', name: 'Kettlebell Set (15-35lb)', description: 'Versatile weights for swings, squats, and functional movements.', price: 150 }, { model: 'HR-RB-01', name: 'Pro Resistance Bands', description: 'Ideal for warm-ups, stretching, and resistance training.', price: 50 } ],
+                    pro: [ { model: 'DISCOVER-G30511', name: 'Multi-Function Squat Rack', description: 'A sturdy rack for squats, bench press, and pull-ups.', price: 700 }, { model: 'Discover-W8C', name: 'Wind Resistance Rower', description: 'Air rower for high-intensity interval training and endurance.', price: 900 }, { model: 'Flat-Bench', name: 'Flat Utility Bench', description: 'A simple, sturdy bench for a variety of exercises.', price: 200 } ],
+                    elite: [ { model: 'DISCOVER-G1070', name: 'Comprehensive Training Machine', description: 'A modular, multi-station rig for group or advanced functional training.', price: 5000 }, { model: 'DISCOVER-G111', name: 'Multi-Function Smith Squat Machine', description: 'A safe and versatile machine for squats and presses.', price: 1600 }, { model: 'HR-X15-Tech', name: 'Commercial Exercise Bike', description: 'A heavy-duty bike built for intense studio-style workouts.', price: 1100 } ]
+                }
+            };
+
+            const checkFormValidity = () => {
+                if (uploadedFile && selectedGoal && selectedTier) {
+                    generateButton.disabled = false;
+                    generateButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    generateButton.disabled = true;
+                    generateButton.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            };
+
+            uploadInput.addEventListener('change', (event) => {
+                if (event.target.files && event.target.files[0]) {
+                    uploadedFile = event.target.files[0];
+                    fileNameDisplay.textContent = `File: ${uploadedFile.name}`;
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        base64ImageData = e.target.result.split(',')[1];
+                        beforeImage.src = e.target.result;
+                    };
+                    reader.readAsDataURL(uploadedFile);
+                    checkFormValidity();
+                }
+            });
+
+            goalOptionsContainer.addEventListener('click', (event) => {
+                const clickedOption = event.target.closest('.selection-option');
+                if (!clickedOption) return;
+                document.querySelectorAll('#goal-options .selection-option').forEach(opt => opt.classList.remove('selected'));
+                clickedOption.classList.add('selected');
+                selectedGoal = clickedOption.dataset.goal;
+                tierSelectionDiv.classList.remove('hidden');
+                checkFormValidity();
+            });
+            
+            tierOptionsContainer.addEventListener('click', (event) => {
+                const clickedOption = event.target.closest('.selection-option');
+                if (!clickedOption) return;
+                document.querySelectorAll('#tier-options .selection-option').forEach(opt => opt.classList.remove('selected'));
+                clickedOption.classList.add('selected');
+                selectedTier = clickedOption.dataset.tier;
+                checkFormValidity();
+            });
+
+            generateButton.addEventListener('click', () => {
+                if (!uploadedFile || !selectedGoal || !selectedTier || !base64ImageData) {
+                    errorMessage.textContent = 'Please complete all steps.';
+                    return;
+                }
+                errorMessage.textContent = '';
+                generateGymImage();
+            });
+
+            // UPDATED: Calls backend instead of Google direct
+            const generateGymImage = async () => {
+                resultsDiv.classList.remove('hidden');
+                loader.classList.remove('hidden');
+                afterImage.src = 'https://placehold.co/1280x720/1f2937/4b5563?text=Generating+Your+Gym...';
+                equipmentListDiv.classList.add('hidden');
+                quoteCtaDiv.classList.add('hidden');
+                workoutPlanContainer.classList.add('hidden');
+
+                const equipmentForPrompt = equipmentCatalog[selectedGoal][selectedTier].map(e => e.name).join(', ');
+                
+                // Send structured data to backend
+                const apiUrl = '/api/design';
+                const payload = {
+                    tier: selectedTier,
+                    goal: selectedGoal,
+                    equipmentList: equipmentForPrompt,
+                    imageBase64: base64ImageData,
+                    mimeType: uploadedFile.type
+                };
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`Server Error: ${response.statusText}`);
+                    const result = await response.json();
+                    const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+                    if (!base64Data) throw new Error('No image data returned from API.');
+                    afterImage.src = `data:image/png;base64,${base64Data}`;
+                    displayEquipment();
+                } catch (error) {
+                    console.error('Error generating image:', error);
+                    errorMessage.textContent = 'Sorry, something went wrong. Please try again.';
+                } finally {
+                    loader.classList.add('hidden');
+                }
+            };
+
+            const displayEquipment = () => {
+                equipmentCardsContainer.innerHTML = '';
+                const equipment = equipmentCatalog[selectedGoal][selectedTier];
+                if (!equipment) return;
+
+                const consultCard = `
+                    <div class="bg-gradient-to-br from-blue-900 to-black p-4 rounded-lg border border-blue-700 flex flex-col justify-center items-center text-center cursor-pointer hover:scale-105 transition-transform" onclick="openCalendly()">
+                        <div class="bg-blue-600 text-white p-3 rounded-full mb-3"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>
+                        <h4 class="text-lg font-bold text-white">Not sure about this gear?</h4>
+                        <p class="text-blue-200 text-sm mt-1 mb-4">Book a 15-min review with an expert.</p>
+                        <button class="bg-white text-blue-900 font-bold py-2 px-4 rounded-full text-sm hover:bg-gray-100">Book Review</button>
+                    </div>`;
+                equipmentCardsContainer.innerHTML += consultCard;
+
+                equipment.forEach(item => {
+                    const isAdded = quoteItems.some(qi => qi.model === item.model);
+                    const buttonText = isAdded ? 'Added ✓' : 'Add to Quote';
+                    const buttonUi = `<button class="add-to-quote-btn text-sm font-bold text-white py-2 px-4 rounded-md ${isAdded ? 'bg-gray-600 cursor-default' : 'bg-blue-600 hover:bg-blue-700'}" data-model="${item.model}" ${isAdded ? 'disabled' : ''}>${buttonText}</button>`;
+                    const card = `<div class="bg-gray-900 p-4 rounded-lg border border-gray-800 flex flex-col"><h4 class="text-lg font-bold text-white">${item.name}</h4><p class="text-gray-400 text-sm mt-1 flex-grow">${item.description}</p><div class="flex justify-between items-center mt-4"><p class="text-xl font-black text-white">$${item.price.toLocaleString()}</p>${buttonUi}</div></div>`;
+                    equipmentCardsContainer.innerHTML += card;
+                });
+                equipmentListDiv.classList.remove('hidden');
+                quoteCtaDiv.classList.remove('hidden');
+                updateQuoteSummary();
+            };
+            
+            equipmentCardsContainer.addEventListener('click', (e) => {
+                if(e.target.classList.contains('add-to-quote-btn') && !e.target.disabled) {
+                    const model = e.target.dataset.model;
+                    const itemToAdd = Object.values(equipmentCatalog).flatMap(goal => Object.values(goal)).flat().find(item => item.model === model);
+                    if (itemToAdd) {
+                        quoteItems.push(itemToAdd);
+                        e.target.textContent = 'Added ✓';
+                        e.target.disabled = true;
+                        e.target.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                        e.target.classList.add('bg-gray-600', 'cursor-default');
+                        updateQuoteSummary();
+                    }
+                }
+            });
+            
+            const updateQuoteSummary = () => {
+                if (quoteItems.length === 0) {
+                    quoteEmptyMessage.classList.remove('hidden');
+                    quoteItemsList.innerHTML = '';
+                } else {
+                    quoteEmptyMessage.classList.add('hidden');
+                    quoteItemsList.innerHTML = '';
+                    quoteItems.forEach(item => {
+                        const li = document.createElement('li');
+                        li.textContent = `${item.name} - $${item.price.toLocaleString()}`;
+                        quoteItemsList.appendChild(li);
+                    });
+                }
+            };
+
+            function setupSlider(containerId, afterImageId, handleId) {
+                const slider = document.getElementById(afterImageId);
+                const handle = document.getElementById(handleId);
+                const container = document.getElementById(containerId);
+                if(!slider || !handle || !container) return;
+                let isDragging = false;
+                const moveSlider = (clientX) => {
+                    const rect = container.getBoundingClientRect();
+                    let x = clientX - rect.left;
+                    x = Math.max(0, Math.min(x, rect.width));
+                    slider.style.width = `${x}px`;
+                    handle.style.left = slider.style.width;
+                };
+                container.addEventListener('mousedown', (e) => { e.preventDefault(); isDragging = true; });
+                document.addEventListener('mouseup', () => { isDragging = false; });
+                document.addEventListener('mousemove', (e) => { if (isDragging) moveSlider(e.clientX); });
+                container.addEventListener('touchstart', (e) => { e.preventDefault(); isDragging = true; });
+                document.addEventListener('touchend', () => { isDragging = false; });
+                document.addEventListener('touchmove', (e) => { if (isDragging) moveSlider(e.touches[0].clientX); });
+            }
+            setupSlider('comparison-container-tool', 'comparison-after-slider-tool', 'slider-handle-tool');
+
+            // UPDATED: Calls backend
+            generateWorkoutBtn.addEventListener('click', async () => {
+                workoutPlanContainer.classList.remove('hidden');
+                workoutPlanLoader.classList.remove('hidden');
+                workoutPlanContent.innerHTML = '';
+                const equipment = equipmentCatalog[selectedGoal][selectedTier];
+                const equipmentList = equipment.map(e => e.name).join(', ');
+                const systemPrompt = "You are a no-nonsense personal trainer. Create a simple 3-day starter workout plan. Do NOT use markdown formatting. Output ONLY valid HTML. Use <h4> for Day headings and <ul><li> for exercises. Keep descriptions extremely brief and direct.";
+                const userQuery = `Create a 3-day beginner workout plan for a client whose goal is ${selectedGoal} training. They have the following equipment: ${equipmentList}.`;
+                
+                const apiUrl = '/api/workout';
+                const payload = { prompt: userQuery, systemInstruction: systemPrompt };
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`Server Error: ${response.statusText}`);
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('No text returned from API.');
+                    let html = text.replace(/```html/g, '').replace(/```/g, '');
+                    workoutPlanContent.innerHTML = html;
+                } catch (error) {
+                    console.error('Error generating workout:', error);
+                    workoutPlanContent.innerHTML = '<p class="text-red-400">Sorry, we couldn\'t generate your workout plan at this time. Please try again later.</p>';
+                } finally {
+                    workoutPlanLoader.classList.add('hidden');
+                }
+            });
+
+            openChatBtn.addEventListener('click', () => {
+                chatModal.classList.remove('hidden');
+                if (chatHistory.length === 0) {
+                    const equipmentList = equipmentCatalog[selectedGoal][selectedTier].map(e => e.name).join(', ');
+                    const introPrompt = `My goal is ${selectedGoal} and I'm considering the ${selectedTier} equipment package which includes: ${equipmentList}. What should I know?`;
+                    addMessageToHistory('user', introPrompt);
+                    sendMessageToAI(true); 
+                }
+            });
+            closeChatBtn.addEventListener('click', () => chatModal.classList.add('hidden'));
+            chatSendBtn.addEventListener('click', () => {
+                const userMessage = chatInput.value.trim();
+                if (userMessage) {
+                    addMessageToUI('user', userMessage);
+                    addMessageToHistory('user', userMessage);
+                    sendMessageToAI(false);
+                    chatInput.value = '';
+                }
+            });
+             chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') chatSendBtn.click(); });
+
+            const addMessageToUI = (role, text) => {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('chat-message', role);
+                messageDiv.textContent = text;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            };
+
+            const addMessageToHistory = (role, text) => {
+                chatHistory.push({ role: role, parts: [{ text: text }] });
+            };
+
+            // UPDATED: Calls backend
+            const sendMessageToAI = async (isInitialMessage) => {
+                const systemPrompt = "You are a high-performance sales representative for Miilu Home Gyms. Your SOLE OBJECTIVE is to book a consultation meeting. Do not act like an encyclopedia. Act like a human chatting on a phone. Keep every response SHORT (max 2-3 sentences). NEVER use markdown headers, bullet points, or bold headers. For every user input: 1) briefly validate their choice with high energy, 2) create a 'gap' of information that can only be filled by a meeting, and 3) ask directly to book the call. Example: 'That Harison rack is incredible. We actually have a specific installation trick that doubles its stability in smaller rooms. Want to hop on a quick 15-min call so I can explain how we'd set it up?'. If they agree or show interest, tell them to click the 'Book Strategy Call' button at the top of this chat window.";
+                const apiUrl = '/api/chat';
+                const payload = { history: chatHistory, systemInstruction: systemPrompt };
+                const typingIndicator = document.createElement('div');
+                typingIndicator.classList.add('chat-message', 'model');
+                typingIndicator.innerHTML = '<div class="loader" style="width:20px; height:20px;"></div>';
+                chatMessages.appendChild(typingIndicator);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('API Error');
+                    const result = await response.json();
+                    const modelResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if(modelResponse) {
+                        chatMessages.removeChild(typingIndicator);
+                        if (isInitialMessage) addMessageToUI('user', chatHistory[0].parts[0].text);
+                        addMessageToUI('model', modelResponse);
+                        addMessageToHistory('model', modelResponse);
+                    } else { throw new Error('No response from model'); }
+                } catch (error) {
+                    chatMessages.removeChild(typingIndicator);
+                    addMessageToUI('model', 'I seem to be having trouble connecting. Please try again in a moment.');
+                    console.error('Chat error:', error);
+                }
+            };
+            
+            updateQuoteSummary();
+        });
+    </script>
+</body>
+</html>
